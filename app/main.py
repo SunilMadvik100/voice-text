@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
 from app.routes import transcription
-from app.services.whisper_service import get_whisper_service
+from app.services.model_factory import get_model_factory
 
 # Load environment variables
 load_dotenv()
@@ -62,16 +62,19 @@ app.include_router(transcription.router, prefix="/api", tags=["transcription"])
 @app.on_event("startup")
 async def startup_event():
     """
-    Initialize the Whisper model on application startup.
+    Initialize the configured ASR model on application startup.
     This prevents the first request from taking too long.
     """
     logger.info("Application starting up...")
     try:
-        # This will load the model into memory
-        get_whisper_service()
-        logger.info("Application startup complete.")
+        # This will load the configured model into memory
+        model_factory = get_model_factory()
+        # Pre-load the default model
+        model_factory.get_service()
+        logger.info(f"Application startup complete. Available models: {model_factory.get_available_models()}")
     except Exception as e:
         logger.error(f"Startup error: {e}")
+        logger.warning("Application will continue, but model may not be available.")
 
 @app.get("/", response_class=HTMLResponse, tags=["ui"])
 async def root(request: Request):

@@ -86,6 +86,15 @@
             </div>
 
             <div class="language-select-wrapper">
+                <label for="model-select">ASR Model</label>
+                <select id="model-select" class="custom-select">
+                    <option value="">Use Default (.env config)</option>
+                    <option value="whisper">Whisper (Multilingual, CPU-friendly)</option>
+                    <option value="parakeet">Parakeet TDT 0.6B (English, GPU-optimized)</option>
+                </select>
+            </div>
+
+            <div class="language-select-wrapper">
                 <label for="language-select">Spoken Language (Optional)</label>
                 <select id="language-select" class="custom-select">
                     <option value="">Auto Detect Language</option>

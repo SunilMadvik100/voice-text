@@ -8,7 +8,7 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.services.whisper_service import get_whisper_service
+from app.services.model_factory import get_model_factory
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -34,10 +34,17 @@ class TranscriptionResponse(BaseModel):
 @router.post("/transcribe", response_model=TranscriptionResponse)
 async def transcribe(
     file: UploadFile = File(...),
-    language: Optional[str] = Form(None)
+    language: Optional[str] = Form(None),
+    model_type: Optional[str] = Form(None)
 ):
     """
-    Upload an audio file and transcribe it to text using Faster-Whisper.
+    Upload an audio file and transcribe it to text using the configured ASR model.
+    
+    Args:
+        file: Audio file to transcribe
+        language: Optional language code (e.g., 'en', 'hi', 'ta')
+        model_type: Optional model type override ('whisper' or 'parakeet').
+                   If not provided, uses ASR_MODEL_TYPE from .env
     """
     logger.info(f"Received file upload request. Filename: {file.filename}, Content-Type: {file.content_type}")
     
@@ -87,11 +94,15 @@ async def transcribe(
                 
         logger.info(f"File saved temporarily to {file_path}. Size: {file_size / 1024 / 1024:.2f} MB")
 
-        # 3. Process with Whisper Service
-        whisper_service = get_whisper_service()
+        # 3. Process with Model Factory (supports both Whisper and Parakeet)
+        model_factory = get_model_factory()
         
-        # Whisper automatically handles FFmpeg conversion internally to 16kHz mono.
-        result = whisper_service.transcribe_audio(file_path, language=language)
+        # Transcribe using the selected model (from .env or user override)
+        result = model_factory.transcribe_audio(
+            file_path,
+            language=language,
+            model_type=model_type
+        )
 
         execution_time = time.time() - start_time
         logger.info(f"Request completed in {execution_time:.2f} seconds.")

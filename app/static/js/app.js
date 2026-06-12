@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mainMicIcon = document.getElementById('main-mic-icon');
     
     // Shared Controls
+    const modelSelect = document.getElementById('model-select');
     const languageSelect = document.getElementById('language-select');
     const transcribeBtn = document.getElementById('transcribe-btn');
     
@@ -228,6 +229,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const lang = languageSelect.value;
         if (lang) {
             formData.append('language', lang);
+        }
+
+        const model = modelSelect.value;
+        if (model) {
+            formData.append('model_type', model);
         }
 
         try {
